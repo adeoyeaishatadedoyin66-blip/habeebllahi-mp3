@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>I love Habeebllah</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        overflow: hidden;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #000;
+        font-family: Arial, sans-serif;
+      }
+
+      /* VIDEO BACKGROUND - will use habeebllah.mp4 */
+      #bgVideo {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: -1;
+        filter: brightness(0.35) blur(0.5px);
+      }
+
+      canvas {
+        position: relative;
+        z-index: 1;
+      }
+
+      .text {
+        position: absolute;
+        bottom: 18%;
+        color: #ff4d6d;
+        font-size: clamp(24px, 5vw, 36px);
+        font-weight: bold;
+        text-align: center;
+        z-index: 2;
+        animation: glow 2s ease-in-out infinite alternate;
+        text-shadow: 0 0 20px rgba(255, 77, 109, 0.8);
+        padding: 0 20px;
+      }
+
+      @keyframes glow {
+        from {
+          text-shadow:
+            0 0 10px #ff4d6d,
+            0 0 20px #ff4d6d;
+        }
+        to {
+          text-shadow:
+            0 0 25px #ff1a4d,
+            0 0 40px #ff1a4d;
+        }
+      }
+
+      .tap {
+        position: absolute;
+        top: 10%;
+        color: white;
+        font-size: 14px;
+        opacity: 0.7;
+        z-index: 2;
+        animation: fade 2s ease-in-out infinite;
+      }
+
+      @keyframes fade {
+        0%,
+        100% {
+          opacity: 0.3;
+        }
+        50% {
+          opacity: 0.9;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 1. VIDEO GOES HERE ↓ 
+       Just put your video file in the same folder 
+       and name it: habeebllah.mp4 -->
+    <video autoplay muted loop playsinline id="bgVideo">
+      <source src="habeebllah.mp4" type="video/mp4" />
+    </video>
+
+    <canvas id="canvas"></canvas>
+    <div class="tap">Tap anywhere for music 🎵</div>
+    <div class="text">I love you Habeebllah</div>
+
+    <!-- 2. MUSIC GOES HERE ↓ 
+       Just put your music file in the same folder 
+       and name it: love.mp3 -->
+    <audio id="bgMusic" loop>
+      <source src="love.mp3" type="audio/mpeg" />
+    </audio>
+
+    <script>
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      let baseScale = 18;
+      let time = 0;
+
+      // Floating particles
+      const particles = [];
+      const particleCount = 60;
+
+      for (let i = 0; i < particleCount; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: Math.random() * 3 + 1,
+          speedX: (Math.random() - 0.5) * 0.5,
+          speedY: (Math.random() - 0.5) * 0.5,
+          opacity: Math.random() * 0.6 + 0.2,
+          color: Math.random() > 0.5 ? "#ff4d6d" : "#ff99bb",
+        });
+      }
+
+      function drawHeart() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Particles
+        particles.forEach((p) => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.opacity;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          p.x += p.speedX;
+          p.y += p.speedY;
+          if (p.x < 0) p.x = canvas.width;
+          if (p.x > canvas.width) p.x = 0;
+          if (p.y < 0) p.y = canvas.height;
+          if (p.y > canvas.height) p.y = 0;
+        });
+
+        // Pulsing heart
+        time += 0.05;
+        let beat = Math.sin(time) * 0.3 + Math.sin(time * 2) * 0.1;
+        let currentScale = baseScale + beat * baseScale;
+
+        for (let t = 0; t < Math.PI * 2; t += 0.012) {
+          let x = 16 * Math.sin(t) ** 3;
+          let y =
+            13 * Math.cos(t) -
+            5 * Math.cos(2 * t) -
+            2 * Math.cos(3 * t) -
+            Math.cos(4 * t);
+
+          let px = canvas.width / 2 + x * currentScale;
+          let py = canvas.height / 2 - y * currentScale;
+
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#ff4d6d";
+          ctx.fill();
+        }
+
+        requestAnimationFrame(drawHeart);
+      }
+
+      drawHeart();
+
+      // Music plays on first tap - browser rule
+      document.body.addEventListener(
+        "click",
+        () => {
+          const music = document.getElementById("bgMusic");
+          music.play().catch((e) => console.log("Tap to play"));
+          document.querySelector(".tap").style.display = "none";
+        },
+        { once: true },
+      );
+
+      window.addEventListener("resize", () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      });
+    </script>
+  </body>
+</html>
